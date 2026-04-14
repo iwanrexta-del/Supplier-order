@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supplier Order App</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; margin: 0; background: #f6f1ec; color: #1a1a1a; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .top { background: linear-gradient(180deg, #171311 0%, #241a16 100%); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); border: 1px solid #b7805a; }
+  h1 { margin: 0 0 8px; font-size: 24px; color: #f3d4bf; }
+  .sub { color: #e6c3aa; font-size: 14px; margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media(min-width: 900px) { .row { grid-template-columns: 2fr 1fr; } }
+  .card { background: #fffdfb; border-radius: 16px; padding: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); margin-bottom: 12px; border: 1px solid #e6cdbb; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1px solid #d8b49b; border-radius: 12px; font-size: 14px; background: #fffaf6; color: #1a1a1a;
+  }
+  .btn {
+    border: 0; border-radius: 12px; padding: 10px 14px; font-size: 14px; cursor: pointer;
+    background: #1b1512; color: #f7ede6; border: 1px solid #b7805a;
+  }
+  .btn.light { background: #f2e4d8; color: #3a2418; border: 1px solid #d0a98d; }
+  .btn.green { background: #8b5e3c; color: #fff7f1; border: 1px solid #b7805a; }
+  .btn.blue { background: #c3875f; color: #fffaf7; border: 1px solid #a36c48; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip {
+    background:#f2e4d8; color:#6b4129; padding:8px 12px; border-radius:999px; border:1px solid #d4b099; cursor:pointer;
+  }
+  .chip.active { background:#1b1512; color:#f4d6c2; border-color:#b7805a; }
+  .item-grid { display:grid; gap:10px; }
+  .item {
+    border:1px solid #e7cfbe; border-radius:14px; padding:12px; background:#fffaf6;
+    display:grid; gap:10px; grid-template-columns: 1fr;
+  }
+  @media(min-width:700px) {
+    .item { grid-template-columns: 1.4fr 110px 110px; align-items:center; }
+  }
+  .name { font-weight: 700; }
+  .meta { color:#8a6a57; font-size: 13px; margin-top: 3px; }
+  .supplier-title { font-size:18px; font-weight:700; margin:0 0 8px; color:#5e3723; }
+  .supplier-meta { color:#8a6a57; font-size:13px; margin-bottom:12px; word-break: break-word; }
+  .summary-item { border:1px solid #e7cfbe; border-radius:12px; padding:10px; margin-bottom:8px; background:#fff8f3; }
+  .muted { color:#8a6a57; }
+  .small { font-size: 13px; }
+  .qty-badge { background:#f0dfd2; color:#5e3723; border-radius:999px; padding:6px 10px; font-size:13px; border:1px solid #d8b49b; }
+  .sticky { position: sticky; top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:8px;">
+      <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22110%22%20viewBox%3D%220%200%20260%20110%22%3E%0A%20%20%3Crect%20width%3D%22260%22%20height%3D%22110%22%20fill%3D%22white%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%2810%2C8%29%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2234%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%228%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M28%2036%20C34%2020%2C%2056%2020%2C%2060%2034%20C64%2048%2C%2050%2060%2C%2042%2068%20C37%2073%2C%2035%2078%2C%2036%2084%22%20fill%3D%22none%22%20stroke%3D%22%23c91c1c%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M56%2058%20C64%2064%2C%2070%2072%2C%2070%2082%22%20fill%3D%22none%22%20stroke%3D%22%23c91c1c%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%2290%22%20y%3D%2248%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22700%22%20fill%3D%22%23111111%22%3EGangNam%3C/text%3E%0A%20%20%20%20%3Cpath%20d%3D%22M92%2062%20Q132%2082%20188%2066%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%2294%22%20y%3D%2288%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2212%22%20fill%3D%22%23666666%22%3ESupplier%20Order%20App%3C/text%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" alt="GangNam logo" style="width:220px; max-width:100%; height:auto; display:block;" />
+      <div>
+        <h1 style="margin:0 0 6px;">Supplier Order App</h1>
+        <div class="sub" style="margin:0;">All suppliers from your file. No pricing. Quantities are saved automatically in your browser/phone.</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div style="flex:1 1 260px;"><input id="search" type="text" placeholder="Search item or supplier..." /></div>
+      <div style="width:220px;"><select id="supplierFilter"></select></div>
+      <button class="btn light" onclick="showAddSupplierForm()">Add Supplier</button>
+      <button class="btn light" onclick="showAddProductForm()">Add Product</button>
+      <button class="btn light" onclick="resetAll()">Reset All</button>
+      <button class="btn blue" onclick="copyAllOrders()">Copy All Orders</button>
+      <button class="btn light" onclick="refreshAfterQtyEdit()">Update Summary</button>
+      <button class="btn green" id="installBtn" onclick="installApp()">Add to Home Screen</button>
+    </div>
+    <div id="installInfo" class="small muted" style="margin-top:10px;">
+      Tip: open this in Chrome on your phone, then tap <b>Add to Home Screen</b> to install it like an app. Quantity typing is now smoother and will update the summary when you leave the field.
+    </div>
+
+    <div style="height:1px; background: linear-gradient(90deg, transparent, #c3875f, transparent); margin:12px 0 2px;"></div>
+    <div class="chips" id="supplierChips"></div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div id="itemsContainer"></div>
+    </div>
+
+    <div>
+      <div class="card sticky">
+        <div class="supplier-title">Order Summary</div>
+        <div class="small muted" style="margin-bottom:12px;">Use WhatsApp for suppliers with a phone number, Email for suppliers with an email address, or Copy if needed.</div>
+        <div id="summaryContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const suppliersData = [{"supplier": "Daiwa", "phone": "", "email": "salessyd@daiwafood.com.au", "items": [{"name": "Takoyaki 40pc 20gm", "unit": "Box"}, {"name": "Crab stick 1kg", "unit": "Pack"}, {"name": "Seaweed salad 1kg", "unit": "Ctn"}, {"name": "Edamame 420g", "unit": "Box"}, {"name": "Taiwanese gua bao", "unit": "Pack"}, {"name": "Edamame Salad (without skin)", "unit": "Pack"}, {"name": "Umami Ebi fry", "unit": "Pack"}, {"name": "Sashimi Soy 10L", "unit": "Ctn"}, {"name": "Dried wakame 500gm", "unit": "Pack"}, {"name": "Mirin 18L", "unit": "Ctn"}, {"name": "Sushi Nori 100Sh", "unit": "Pack"}, {"name": "White sesame seed 1kg", "unit": "Pack"}, {"name": "White roll tower 100M", "unit": "Ctn"}, {"name": "Castaway Chux Roll Blue 45m*30cm", "unit": "Pc"}, {"name": "Go Rice 20kg", "unit": "Pack"}, {"name": "White Sugar 15kg", "unit": "Pack"}, {"name": "Super spray", "unit": "Pack"}, {"name": "Gas canister", "unit": "bottle"}]}, {"supplier": "Shinimi", "phone": "", "email": "", "items": [{"name": "Mongo soy sauce", "unit": "pack"}, {"name": "Beef bulgogi sauce", "unit": "pack"}, {"name": "Seasoned soybeans paste", "unit": "pack"}, {"name": "Hot pepper paste", "unit": "Pack"}, {"name": "Hwanman vinegar 15L", "unit": "Pack"}, {"name": "Curry powder (Mild)", "unit": "Pack"}, {"name": "BAEKSEOUL TEMPURA FLOUR MIX", "unit": "Pack"}, {"name": "Roasted seaweed flakes", "unit": "pack"}, {"name": "C J PANCAKE FLOUR MIX", "unit": "pack"}, {"name": "CJ Wheat Flour for Fried Chicken", "unit": "pack"}, {"name": "Chili powder coarse", "unit": "pack"}, {"name": "Chili powder fine", "unit": "Pack"}, {"name": "Corn syrup ( 5 kg )", "unit": "pack"}, {"name": "참 기 름 Sesame oil", "unit": "pack"}, {"name": "3.2KG/GOLD MAYONAISE", "unit": "Pack"}, {"name": "CJ beef seasoning (dashida)", "unit": "Pack"}, {"name": "POTATO STARCH 25KG", "unit": "Bag"}, {"name": "포 기 김 치 1 0 K G / K I M C H I ( 0 9 5 9 0 )", "unit": "pack"}, {"name": "Yellow radish 1kg", "unit": "pack"}, {"name": "SEASONED & FERMENTED SQUID 10kg", "unit": "pack"}, {"name": "SEASONED PERILLA LEAVES 10kg", "unit": "pack"}, {"name": "PICKLED CHILLI PEPPER 10kg", "unit": "pack"}, {"name": "SEASONED small CRAB 10kg", "unit": "Pack"}, {"name": "트 루 델 생 중 화 면(Chinese noodle)", "unit": "pack"}, {"name": "Fish square", "unit": "pack"}, {"name": "4 5 3 G Mackerl fillet", "unit": "pack"}, {"name": "Caramel color", "unit": "Pack"}]}, {"supplier": "Vegetable", "phone": "61434249735", "email": "", "items": [{"name": "Potato", "unit": "Bag"}, {"name": "Red capsicum", "unit": "Kg"}, {"name": "Yellow capsicum", "unit": "Kg"}, {"name": "Coriander", "unit": "Bunch"}, {"name": "green capsicum", "unit": "Kg"}, {"name": "Green oka lettuce", "unit": "Box"}, {"name": "Coral lettuce", "unit": "Box"}, {"name": "Cos lettuce", "unit": "Box"}, {"name": "Red leaf lettuce", "unit": "Box"}, {"name": "Peeled Garlice", "unit": "Pack"}, {"name": "Shiitake mushrooms", "unit": "Pack"}, {"name": "Button mushrooms(medium)", "unit": "Ctn"}, {"name": "King mushroom", "unit": "Ctn"}, {"name": "Enokin mushroom", "unit": "Ctn"}, {"name": "Pumpkin", "unit": "Pc"}, {"name": "Okra", "unit": "Kg"}, {"name": "Carrot", "unit": "Kg"}, {"name": "Cherry tomato", "unit": "Pack"}, {"name": "Sprion onion", "unit": "Bunch"}, {"name": "Ginger", "unit": "Kg"}, {"name": "Eggplant", "unit": "Kg"}, {"name": "Asparagus", "unit": "Box"}, {"name": "Radish", "unit": "Pc"}, {"name": "Sweet potato(medium)", "unit": "Kg"}, {"name": "Garlic chive", "unit": "Bunch"}, {"name": "Beam sprous", "unit": "Pack"}, {"name": "Cucumber (longer)", "unit": "Pc"}, {"name": "Zucchini", "unit": "Kg"}, {"name": "korean perilla leaf", "unit": "Kg"}, {"name": "Chinese cabbage", "unit": "Pc"}, {"name": "broccoli", "unit": "Kg"}, {"name": "Brown onion", "unit": "Kg"}, {"name": "Chinese coriander", "unit": "Bunch"}, {"name": "Lemon", "unit": "Cynthia"}, {"name": "red chili", "unit": "Kg"}, {"name": "green chili", "unit": "Kg"}, {"name": "red shallot", "unit": ""}, {"name": "Red onion", "unit": ""}, {"name": "Fuja apple china", "unit": "Kg"}, {"name": "Orange", "unit": "Ctn"}, {"name": "Watermelon", "unit": "Pc"}, {"name": "Rockmelon", "unit": "Pc"}, {"name": "Egg 700g", "unit": "Ctn"}]}, {"supplier": "DW", "phone": "61420330317", "email": "", "items": [{"name": "Tteokbokki", "unit": "Ctn"}, {"name": "Chicken Powder Crispy Frying Powder 5kg", "unit": "Ctn"}, {"name": "Chicken Seasoning Cheese", "unit": "Ctn"}, {"name": "Sampyo Jim Soy Sauce", "unit": "Pack"}, {"name": "Sweet Potato Noodles Normal Size 10kg", "unit": "Ctn"}, {"name": "SEASONED & FERMENTED SQUID", "unit": "Ctn"}, {"name": "Seasoned soybean paste", "unit": "Ctn"}, {"name": "Hot pepper paste", "unit": "Ctn"}, {"name": "CJ baeksul chicken fried powder 1kg*10", "unit": "Ctn"}, {"name": "Tuna sauce", "unit": "Bottle"}]}, {"supplier": "Dim sum", "phone": "", "email": "", "items": [{"name": "叉燒包 BBQ Pork Bun", "unit": ""}, {"name": "蝦餃 Prawn Dumplings", "unit": ""}, {"name": "燒賣 Pork&Prawn Siu Mai", "unit": ""}, {"name": "韭菜蝦餃 Chives&Prawn Dumplings", "unit": ""}, {"name": "帶子餃 Scallop Dumplings", "unit": ""}, {"name": "明蝦角 Crispy Prawm Dumplings", "unit": ""}]}, {"supplier": "Be", "phone": "61438789789", "email": "", "items": [{"name": "Sea salt flake", "unit": "Bottle"}, {"name": "Oyster sauce", "unit": "Bottle"}, {"name": "Corn", "unit": "Box"}, {"name": "Sweet chili sauce", "unit": "Bottle"}, {"name": "Chips", "unit": "Box"}, {"name": "Ketchup", "unit": "Bottle"}, {"name": "Salted Butter", "unit": "Box"}, {"name": "Fish sauce", "unit": "Box"}, {"name": "Soy sauce for seafood", "unit": "Bottle"}, {"name": "Dried parsley flakes", "unit": "Pack"}]}, {"supplier": "OSP", "phone": "61432030078", "email": "", "items": [{"name": "Squid tentacle 50/60", "unit": "Box"}, {"name": "Baby cuttle fish 20/40", "unit": "Box"}, {"name": "U10 king prawn", "unit": "Box"}, {"name": "Mix frozen seafood", "unit": "Pack"}, {"name": "Basa Fillet 170/220", "unit": ""}]}, {"supplier": "Jenix", "phone": "61430825223", "email": "", "items": [{"name": "Suqid tentacle(large)", "unit": "Box"}, {"name": "Blue swimmer crab", "unit": "Box"}, {"name": "Surf clam", "unit": "Pack"}, {"name": "Razor clams", "unit": "Pack"}, {"name": "Basa fillet 170/220", "unit": "KG"}]}, {"supplier": "shin", "phone": "61424669288", "email": "", "items": [{"name": "Salmon", "unit": "Kg"}, {"name": "Snapper skin off", "unit": "Kg"}, {"name": "Fresh barramundi", "unit": "Kg"}, {"name": "Baby octopus", "unit": "pack"}, {"name": "Squid Flowers cut", "unit": "Box"}, {"name": "Blue swimmer crab", "unit": "Pack"}, {"name": "Hamaguri clam", "unit": "Box"}, {"name": "Scallop with roe 30/40", "unit": "Box"}, {"name": "Mussel", "unit": "Pack"}, {"name": "crab claw", "unit": "Box"}, {"name": "Cooked tiger prawn 10/15", "unit": "Box"}, {"name": "Oyster meat", "unit": "Pack"}, {"name": "Raw Tiger prawn", "unit": "Box"}, {"name": "Prawn meat", "unit": "Pack"}]}, {"supplier": "JFC", "phone": "61434702274", "email": "order.syd@jfcaust.com.au", "items": [{"name": "Frozen Jellyfish 1kg", "unit": ""}, {"name": "New RJ Lobster Salad 20/500g", "unit": "pack"}, {"name": "DAIEI Tobikko Special 12/500g", "unit": "Pack"}, {"name": "Kamaage Udon #10 250g 8/1.25kg", "unit": "Pack"}, {"name": "SF FR Dashimaki Tamago 25/480g", "unit": "Pc"}, {"name": "Ika Caramari Rings", "unit": "Ctn"}, {"name": "Frozen Dried Fish", "unit": "Pack"}, {"name": "Frozen Vegetable Tempura 15g/pc", "unit": "Pack"}, {"name": "KANEKU Wasabi 505 2/8/750g", "unit": "Pc"}, {"name": "Garlic paste frozen", "unit": "Pack"}, {"name": "Ginger paste 1kg frozen", "unit": "Pack"}, {"name": "DAIEI Tako Wasabi 10/1kg", "unit": "Pack"}, {"name": "Inari", "unit": "Pack"}, {"name": "cream cheese 250g", "unit": "Pack"}, {"name": "Yutaka Unagi Tare sauce1.8L", "unit": "Bottle"}, {"name": "B&W Whole Egg Mayonnaise 10kg", "unit": "Pc"}, {"name": "Potato starch 25kg", "unit": "Bag"}, {"name": "Masago arara", "unit": "Pack"}, {"name": "Mayonnaise 1kg", "unit": "Pc"}, {"name": "Shiragiku vinegar", "unit": "Ctn"}, {"name": "Bonito flake 453g", "unit": "Pack"}, {"name": "Sukiyaki Tare 12/300ml #11360", "unit": "Ctn"}, {"name": "Rice next iguchi gohan #39644", "unit": "PC"}, {"name": "Soy sauce 18L", "unit": "Pc"}, {"name": "Pickled yellow radish", "unit": "Pack"}, {"name": "Okonomi sauce", "unit": "Bottle"}]}, {"supplier": "Carramar", "phone": "61413147626", "email": "", "items": [{"name": "Chicken dice thigh 3*3", "unit": "Kg"}, {"name": "chicken breast", "unit": "kg"}, {"name": "chicken wings", "unit": "kg"}]}, {"supplier": "CL", "phone": "61406767777", "email": "", "items": [{"name": "Vegetable oil", "unit": "Bottle"}, {"name": "Egg", "unit": "Box"}, {"name": "Salt", "unit": "Bag"}, {"name": "Sugar", "unit": "Bag"}, {"name": "MSG", "unit": "Bag"}]}, {"supplier": "Cp", "phone": "61409249788", "email": "", "items": [{"name": "Wrap", "unit": "Pc"}, {"name": "Floor cleaner", "unit": "Bottle"}, {"name": "Latel Gloves", "unit": "Carton"}, {"name": "Paper straw regular size black color", "unit": "Carton"}, {"name": "Paper straw  jumbo size black color", "unit": "Carton"}, {"name": "Tissue Mf112w", "unit": "Carton"}, {"name": "Oven cleaner", "unit": "Bottle"}, {"name": "Green Dishwashing Liquid", "unit": "Bottle"}, {"name": "Jumbo toilet roll", "unit": "Carton"}]}, {"supplier": "Meat", "phone": "", "email": "", "items": [{"name": "Lamb cutlet", "unit": ""}, {"name": "Lamb shoulder", "unit": ""}, {"name": "Lamb T-bone", "unit": ""}, {"name": "Pork chops", "unit": ""}, {"name": "Pork ribs", "unit": ""}, {"name": "Pork belly 8mm", "unit": ""}, {"name": "Pork belly 4mm", "unit": ""}, {"name": "Pork neck", "unit": ""}, {"name": "Pork jowl", "unit": ""}, {"name": "Thin cut", "unit": ""}]}, {"supplier": "Coles", "phone": "", "email": "", "items": [{"name": "Orange juice", "unit": ""}, {"name": "Pineapple Juice", "unit": ""}, {"name": "Apple Juice", "unit": ""}, {"name": "Sprite 1250ml", "unit": ""}, {"name": "Anchovy Fillets", "unit": ""}, {"name": "Tabasco", "unit": ""}, {"name": "Yellow Mustard", "unit": ""}, {"name": "Condensed Milk", "unit": ""}]}];
+const storageKey = "gangnam_order_qty_v2";
+let qtyState = JSON.parse(localStorage.getItem(storageKey) || "{}");
+let lastScrollY = 0;
+
+function saveState() {
+  localStorage.setItem(storageKey, JSON.stringify(qtyState));
+}
+
+function allSuppliers() {
+  return ["All", ...suppliersData.map(s => s.supplier)];
+}
+
+function normalizeKey(supplier, item) {
+  return supplier + "||" + item;
+}
+
+function setQty(supplier, item, value) {
+  const key = normalizeKey(supplier, item);
+  const raw = String(value || "").trim();
+
+  if (raw === "") {
+    delete qtyState[key];
+    saveState();
+    return;
+  }
+
+  const n = Math.max(0, parseInt(raw, 10) || 0);
+  if (n === 0) {
+    delete qtyState[key];
+  } else {
+    qtyState[key] = n;
+  }
+  saveState();
+}
+
+function refreshAfterQtyEdit() {
+  lastScrollY = window.scrollY || window.pageYOffset || 0;
+  render();
+}
+
+
+function getQty(supplier, item) {
+  return qtyState[normalizeKey(supplier, item)] || "";
+}
+
+function supplierText(supplierObj) {
+  const lines = [];
+  supplierObj.items.forEach(item => {
+    const q = qtyState[normalizeKey(supplierObj.supplier, item.name)] || 0;
+    if (q > 0) {
+      const unitText = item.unit ? " " + item.unit : "";
+      lines.push(`- ${item.name} | Qty: ${q}${unitText}`);
+    }
+  });
+  if (!lines.length) return "";
+  return supplierObj.supplier + "\n" + lines.join("\n");
+}
+
+function openWhatsApp(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const text = supplierText(supplierObj);
+  if (!text) {
+    alert("No items selected for this supplier yet.");
+    return;
+  }
+  if (!supplierObj.phone) {
+    alert("This supplier does not have a WhatsApp number yet. Please use Copy.");
+    return;
+  }
+  const url = "https://wa.me/" + supplierObj.phone + "?text=" + encodeURIComponent(text);
+  window.open(url, "_blank");
+}
+
+function copySupplierOrder(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const text = supplierText(supplierObj);
+  if (!text) {
+    alert("No items selected for this supplier yet.");
+    return;
+  }
+  navigator.clipboard.writeText(text);
+  alert("Supplier order copied successfully.");
+}
+
+function copyAllOrders() {
+  const parts = suppliersData.map(s => supplierText(s)).filter(Boolean);
+  if (!parts.length) {
+    alert("No items selected yet.");
+    return;
+  }
+  navigator.clipboard.writeText(parts.join("\n\n"));
+  alert("All orders copied successfully.");
+}
+
+
+const supplierContactsKey = "gangnam_supplier_contacts_v1";
+
+function loadSupplierContacts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(supplierContactsKey) || "{}");
+    suppliersData.forEach(s => {
+      if (saved[s.supplier]) {
+        s.phone = saved[s.supplier].phone || s.phone || "";
+        s.email = saved[s.supplier].email || s.email || "";
+      }
+    });
+  } catch (e) {}
+}
+
+function saveSupplierContacts() {
+  const data = {};
+  suppliersData.forEach(s => {
+    data[s.supplier] = {
+      phone: s.phone || "",
+      email: s.email || ""
+    };
+  });
+  localStorage.setItem(supplierContactsKey, JSON.stringify(data));
+}
+
+function sendEmailOrder(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const text = supplierText(supplierObj);
+  if (!text) {
+    alert("No items selected for this supplier yet.");
+    return;
+  }
+  if (!supplierObj.email) {
+    alert("This supplier does not have an email address yet.");
+    return;
+  }
+  const subject = "Order - " + supplierObj.supplier;
+  const url = "mailto:" + encodeURIComponent(supplierObj.email) +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(text);
+  window.location.href = url;
+}
+
+function editSupplierPhone(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const value = prompt("Edit WhatsApp phone number:", supplierObj.phone || "");
+  if (value === null) return;
+  supplierObj.phone = value.trim();
+  saveSupplierContacts();
+  render();
+  alert("WhatsApp number updated.");
+}
+
+function editSupplierEmail(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const value = prompt("Edit email address:", supplierObj.email || "");
+  if (value === null) return;
+  supplierObj.email = value.trim();
+  saveSupplierContacts();
+  render();
+  alert("Email address updated.");
+}
+
+
+function deleteSupplier(supplierName) {
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if (!supplierObj) return;
+  const hasItems = (supplierObj.items || []).length > 0;
+  const message = hasItems
+    ? "Delete this supplier and all its products?"
+    : "Delete this supplier?";
+  const ok = confirm(message);
+  if (!ok) return;
+
+  // remove quantities for this supplier
+  Object.keys(qtyState).forEach(key => {
+    if (key.startsWith(supplierName + "||")) {
+      delete qtyState[key];
+    }
+  });
+  saveState();
+
+  // remove from suppliersData
+  const index = suppliersData.findIndex(s => s.supplier === supplierName);
+  if (index >= 0) suppliersData.splice(index, 1);
+
+  // remove from saved custom suppliers
+  try {
+    const savedSuppliers = JSON.parse(localStorage.getItem(customSuppliersKey) || "[]");
+    const nextSuppliers = savedSuppliers.filter(s => s.supplier !== supplierName);
+    localStorage.setItem(customSuppliersKey, JSON.stringify(nextSuppliers));
+  } catch (e) {}
+
+  // remove saved custom products under this supplier
+  try {
+    const savedProducts = JSON.parse(localStorage.getItem(customProductsKey) || "[]");
+    const nextProducts = savedProducts.filter(p => p.supplier !== supplierName);
+    localStorage.setItem(customProductsKey, JSON.stringify(nextProducts));
+  } catch (e) {}
+
+  // remove saved contact override
+  try {
+    const contacts = JSON.parse(localStorage.getItem(supplierContactsKey) || "{}");
+    delete contacts[supplierName];
+    localStorage.setItem(supplierContactsKey, JSON.stringify(contacts));
+  } catch (e) {}
+
+  render();
+  alert("Supplier deleted.");
+}
+
+function resetAll() {
+  qtyState = {};
+  saveState();
+  render();
+}
+
+function renderFilters() {
+  const select = document.getElementById("supplierFilter");
+  const chips = document.getElementById("supplierChips");
+  const current = select.value || "All";
+  const options = allSuppliers().map(s => `<option value="${s}" ${s===current ? "selected" : ""}>${s}</option>`).join("");
+  select.innerHTML = options;
+  chips.innerHTML = allSuppliers().map(s => `
+    <button class="chip ${s===current ? "active" : ""}" onclick="document.getElementById('supplierFilter').value='${s.replace(/'/g, "\\'")}'; render();">${s}</button>
+  `).join("");
+}
+
+function render() {
+  const currentScrollY = window.scrollY || window.pageYOffset || 0;
+  renderFilters();
+
+  const search = (document.getElementById("search").value || "").toLowerCase().trim();
+  const supplierFilter = document.getElementById("supplierFilter").value || "All";
+
+  const itemsContainer = document.getElementById("itemsContainer");
+  const summaryContainer = document.getElementById("summaryContainer");
+
+  const visibleSuppliers = suppliersData
+    .filter(s => supplierFilter === "All" || s.supplier === supplierFilter)
+    .map(s => {
+      const filteredItems = s.items.filter(item => {
+        const text = (s.supplier + " " + item.name + " " + (item.unit || "")).toLowerCase();
+        return !search || text.includes(search);
+      });
+      return {...s, items: filteredItems};
+    })
+    .filter(s => s.items.length > 0);
+
+  itemsContainer.innerHTML = visibleSuppliers.map(s => `
+    <div class="card">
+      <div class="supplier-title">${s.supplier}</div>
+      <div class="supplier-meta">
+        ${s.phone ? "WA: +" + s.phone : "WA: not available"}${s.email ? " • Email: " + s.email : ""}
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn light" style="padding:8px 10px;" onclick="editSupplierPhone('${s.supplier.replace(/'/g, "\\'")}')">Edit Phone</button>
+        <button class="btn light" style="padding:8px 10px;" onclick="editSupplierEmail('${s.supplier.replace(/'/g, "\\'")}')">Edit Email</button>
+        <button class="btn light" style="padding:8px 10px;" onclick="deleteSupplier('${s.supplier.replace(/'/g, "\\'")}')">Delete Supplier</button>
+      </div>
+      <div class="item-grid">
+        ${s.items.map(item => `
+          <div class="item">
+            <div>
+              <div class="name">${item.name}</div>
+              <div class="meta">${s.supplier}${item.unit ? " • " + item.unit : ""}</div>
+            </div>
+            <div>
+              <input type="number" min="0" placeholder="Qty" value="${getQty(s.supplier, item.name)}" oninput="setQty('${s.supplier.replace(/'/g, "\\'")}','${item.name.replace(/'/g, "\\'")}', this.value)" onblur="refreshAfterQtyEdit()" />
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+              <button class="btn light" style="padding:8px 10px;" onclick="editProductName('${s.supplier.replace(/'/g, "\\'")}','${item.name.replace(/'/g, "\\'")}')">Edit</button>
+              <button class="btn light" style="padding:8px 10px;" onclick="deleteProduct('${s.supplier.replace(/'/g, "\\'")}','${item.name.replace(/'/g, "\\'")}')">Delete</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const selectedSuppliers = suppliersData.map(s => {
+    const selectedItems = s.items.map(item => {
+      const q = qtyState[normalizeKey(s.supplier, item.name)] || 0;
+      return {...item, qty:q};
+    }).filter(item => item.qty > 0);
+    return {...s, selectedItems};
+  }).filter(s => s.selectedItems.length > 0);
+
+  if (!selectedSuppliers.length) {
+    summaryContainer.innerHTML = `<div class="muted">No items selected yet.</div>`;
+    return;
+  }
+
+  summaryContainer.innerHTML = selectedSuppliers.map(s => `
+    <div class="summary-item">
+      <div style="display:flex; justify-content:space-between; gap:8px; align-items:start;">
+        <div>
+          <div style="font-weight:700;">${s.supplier}</div>
+          <div class="small muted">${s.selectedItems.length} item(s)</div>
+        </div>
+        <div class="qty-badge">${s.selectedItems.reduce((a,b)=>a+b.qty,0)} qty</div>
+      </div>
+
+      <div style="margin-top:10px;">
+        ${s.selectedItems.map(item => `
+          <div class="small" style="margin-bottom:6px;">• ${item.name} — ${item.qty}${item.unit ? " " + item.unit : ""}</div>
+        `).join("")}
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button class="btn light" onclick="copySupplierOrder('${s.supplier.replace(/'/g, "\'")}')">Copy</button>
+        <button class="btn light" onclick="editSupplierOrder('${s.supplier.replace(/'/g, "\'")}')">Edit Order</button>
+        <button class="btn green" onclick="openWhatsApp('${s.supplier.replace(/'/g, "\'")}')" ${!s.phone ? "disabled" : ""}>WhatsApp</button>
+        <button class="btn blue" onclick="editAndWA('${s.supplier.replace(/'/g, "\'")}')">Edit WA</button>
+        <button class="btn light" onclick="sendEmailOrder('${s.supplier.replace(/'/g, "\'")}')" ${!s.email ? "disabled" : ""}>Email</button>
+        <button class="btn light" onclick="editSupplierPhone('${s.supplier.replace(/'/g, "\'")}')">Edit Phone</button>
+        <button class="btn light" onclick="editSupplierEmail('${s.supplier.replace(/'/g, "\'")}')">Edit Email</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("supplierFilter").addEventListener("change", render);
+render();
+
+function editSupplierOrder(supplierName){
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if(!supplierObj) return;
+  let text = supplierText(supplierObj);
+  if(!text){
+    alert("No items yet.");
+    return;
+  }
+  let edited = prompt("Edit order before sending:", text);
+  if(edited){
+    navigator.clipboard.writeText(edited);
+    alert("Order edited and copied");
+  }
+}
+
+function editAndWA(supplierName){
+  const supplierObj = suppliersData.find(s => s.supplier === supplierName);
+  if(!supplierObj) return;
+  let text = supplierText(supplierObj);
+  if(!text){
+    alert("No items yet.");
+    return;
+  }
+  let edited = prompt("Edit WhatsApp message:", text);
+  if(!edited) return;
+  if(!supplierObj.phone){
+    alert("WhatsApp number not available.");
+    return;
+  }
+  const url = "https://wa.me/" + supplierObj.phone + "?text=" + encodeURIComponent(edited);
+  window.open(url, "_blank");
+}
+
+
+const customProductsKey = "gangnam_custom_products_v1";
+
+function loadCustomProducts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(customProductsKey) || "[]");
+    saved.forEach(p => {
+      const sup = suppliersData.find(s => s.supplier === p.supplier);
+      if (sup) {
+        const exists = sup.items.some(i => i.name === p.name);
+        if (!exists) sup.items.push({name: p.name, unit: p.unit || ""});
+      }
+    });
+  } catch (e) {}
+}
+
+function saveCustomProducts() {
+  const customList = [];
+  suppliersData.forEach(s => {
+    s.items.forEach(i => {
+      if (i && i.isCustom) {
+        customList.push({supplier: s.supplier, name: i.name, unit: i.unit || ""});
+      }
+    });
+  });
+  localStorage.setItem(customProductsKey, JSON.stringify(customList));
+}
+
+function showAddProductForm() {
+  const modal = document.getElementById("addProductModal");
+  const select = document.getElementById("newSupplier");
+  select.innerHTML = suppliersData.map(s => `<option value="${s.supplier}">${s.supplier}</option>`).join("");
+  document.getElementById("newProductName").value = "";
+  document.getElementById("newProductUnit").value = "";
+  modal.style.display = "block";
+}
+
+function hideAddProductForm() {
+  document.getElementById("addProductModal").style.display = "none";
+}
+
+function addProduct() {
+  const supplier = document.getElementById("newSupplier").value;
+  const name = (document.getElementById("newProductName").value || "").trim();
+  const unit = (document.getElementById("newProductUnit").value || "").trim();
+  if (!name) {
+    alert("Product name is required.");
+    return;
+  }
+  const sup = suppliersData.find(s => s.supplier === supplier);
+  if (!sup) {
+    alert("Supplier not found.");
+    return;
+  }
+  const exists = sup.items.some(i => i.name.toLowerCase() === name.toLowerCase());
+  if (exists) {
+    alert("This product already exists for this supplier.");
+    return;
+  }
+  sup.items.unshift({name, unit, isCustom: true});
+  const saved = JSON.parse(localStorage.getItem(customProductsKey) || "[]");
+  saved.unshift({supplier, name, unit});
+  localStorage.setItem(customProductsKey, JSON.stringify(saved));
+  hideAddProductForm();
+  render();
+  alert("Product added successfully.");
+}
+
+loadCustomProducts();
+
+
+const customSuppliersKey = "gangnam_custom_suppliers_v1";
+
+function loadCustomSuppliers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(customSuppliersKey) || "[]");
+    saved.forEach(s => {
+      const exists = suppliersData.some(x => x.supplier.toLowerCase() === s.supplier.toLowerCase());
+      if (!exists) {
+        suppliersData.push({supplier: s.supplier, phone: s.phone || "", email: s.email || "", items: []});
+      }
+    });
+  } catch (e) {}
+}
+
+function saveCustomSuppliers() {
+  const originalNames = [
+    "Daiwa","Shinimi","Vegetable","DW","Dim sum","Be","OSP","Jenix","shin","JFC","Carramar","CL","Cp","Meat","Coles"
+  ].map(x => x.toLowerCase());
+  const custom = suppliersData
+    .filter(s => !originalNames.includes((s.supplier || "").toLowerCase()))
+    .map(s => ({supplier: s.supplier, phone: s.phone || "", email: s.email || ""}));
+  localStorage.setItem(customSuppliersKey, JSON.stringify(custom));
+}
+
+function showAddSupplierForm() {
+  document.getElementById("newSupplierName").value = "";
+  document.getElementById("newSupplierPhone").value = "";
+  document.getElementById("newSupplierEmail").value = "";
+  document.getElementById("addSupplierModal").style.display = "block";
+}
+
+function hideAddSupplierForm() {
+  document.getElementById("addSupplierModal").style.display = "none";
+}
+
+function addSupplier() {
+  const supplier = (document.getElementById("newSupplierName").value || "").trim();
+  const phone = (document.getElementById("newSupplierPhone").value || "").trim();
+  const email = (document.getElementById("newSupplierEmail").value || "").trim();
+  if (!supplier) {
+    alert("Supplier name is required.");
+    return;
+  }
+  const exists = suppliersData.some(s => s.supplier.toLowerCase() === supplier.toLowerCase());
+  if (exists) {
+    alert("Supplier already exists.");
+    return;
+  }
+  suppliersData.push({supplier, phone, email, items: []});
+  saveCustomSuppliers();
+  hideAddSupplierForm();
+  render();
+  alert("New supplier added successfully.");
+}
+
+function deleteProduct(supplierName, itemName) {
+  const sup = suppliersData.find(s => s.supplier === supplierName);
+  if (!sup) return;
+  const ok = confirm("Delete produk ini?");
+  if (!ok) return;
+  sup.items = sup.items.filter(i => i.name !== itemName);
+  const key = normalizeKey(supplierName, itemName);
+  delete qtyState[key];
+  saveState();
+  // update custom stored products
+  try {
+    const saved = JSON.parse(localStorage.getItem(customProductsKey) || "[]");
+    const next = saved.filter(p => !(p.supplier === supplierName && p.name === itemName));
+    localStorage.setItem(customProductsKey, JSON.stringify(next));
+  } catch (e) {}
+  render();
+}
+
+function editProductName(supplierName, itemName) {
+  const sup = suppliersData.find(s => s.supplier === supplierName);
+  if (!sup) return;
+  const item = sup.items.find(i => i.name === itemName);
+  if (!item) return;
+  const newName = prompt("Edit product name:", item.name);
+  if (!newName) return;
+  const trimmed = newName.trim();
+  if (!trimmed) return;
+  const exists = sup.items.some(i => i.name.toLowerCase() === trimmed.toLowerCase() && i.name !== itemName);
+  if (exists) {
+    alert("This product name already exists.");
+    return;
+  }
+  const oldKey = normalizeKey(supplierName, itemName);
+  const newKey = normalizeKey(supplierName, trimmed);
+  if (qtyState[oldKey]) {
+    qtyState[newKey] = qtyState[oldKey];
+    delete qtyState[oldKey];
+    saveState();
+  }
+  item.name = trimmed;
+  try {
+    const saved = JSON.parse(localStorage.getItem(customProductsKey) || "[]");
+    saved.forEach(p => {
+      if (p.supplier === supplierName && p.name === itemName) p.name = trimmed;
+    });
+    localStorage.setItem(customProductsKey, JSON.stringify(saved));
+  } catch (e) {}
+  render();
+}
+
+loadCustomSuppliers();
+loadSupplierContacts();
+
+
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'Install App';
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  const btn = document.getElementById('installBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Already Installed';
+  }
+  const info = document.getElementById('installInfo');
+  if (info) info.innerHTML = 'The app has been successfully added to your Home Screen.';
+});
+
+function installApp() {
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (isStandalone) {
+    alert('This app is already on your Home Screen.');
+    return;
+  }
+
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => {
+      deferredPrompt = null;
+    });
+    return;
+  }
+
+  if (isAndroid) {
+    alert('To add this app to your Home Screen:\n\n1. Open this app in Chrome\n2. Tap the 3-dot menu in the top right\n3. Select "Add to Home screen"');
+  } else {
+    alert('Open this app in your phone browser, then use the browser menu to add it to the Home Screen.');
+  }
+}
+
+</script>
+
+<div id="addProductModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9999; padding:20px;">
+  <div style="max-width:520px; margin:40px auto; background:white; border-radius:16px; padding:16px;">
+    <div class="supplier-title">Add Product</div>
+    <div class="small muted" style="margin-bottom:12px;">New products will be saved automatically in this browser/phone.</div>
+    <div style="display:grid; gap:10px;">
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Supplier</div>
+        <select id="newSupplier"></select>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Product Name</div>
+        <input id="newProductName" type="text" placeholder="Example: Chicken Katsu" />
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Unit</div>
+        <input id="newProductUnit" type="text" placeholder="Example: Kg / Pack / Box" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="btn light" onclick="hideAddProductForm()">Cancel</button>
+        <button class="btn blue" onclick="addProduct()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="addSupplierModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9999; padding:20px;">
+  <div style="max-width:520px; margin:40px auto; background:white; border-radius:16px; padding:16px;">
+    <div class="supplier-title">Add Supplier Baru</div>
+    <div class="small muted" style="margin-bottom:12px;">New suppliers will be saved automatically in this browser/phone.</div>
+    <div style="display:grid; gap:10px;">
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Supplier Name</div>
+        <input id="newSupplierName" type="text" placeholder="Example: Fresh Market" />
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">WhatsApp Number</div>
+        <input id="newSupplierPhone" type="text" placeholder="Example: 61412345678" />
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px;">Email</div>
+        <input id="newSupplierEmail" type="text" placeholder="Contoh: order@email.com" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="btn light" onclick="hideAddSupplierForm()">Cancel</button>
+        <button class="btn blue" onclick="addSupplier()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
